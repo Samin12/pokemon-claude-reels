@@ -31,16 +31,24 @@ Run `./install.sh` once per machine, and again after pulling Chase's repo (it re
 2. **Claude and 8-bit Samin work together.** Claude (the orange mascot, outlined and shaded, glints in his eyes) causes
    each change on the key word; pixel Samin is next to him in every zone: waves, points at the proof, types, pulls the
    lever with him, cheers the big number, shrugs on the fail. Both move like sprites (stepped eases).
-3. **Samin himself never goes full screen.** He appears only in a **framed box at the bottom right** (`BOX = (420, 1300,
-   1040)`, white border + slate outline + square handles), his real room inside, his **hair over the box's top line**
-   (`pop` 85, `scale` 0.72), like the Cloudflare MiniMax Short. 4-5 short windows (`SHOWN`): the first ~1.3 s of the
-   hook, 2 short mid-reel moments, the setup line of the fail beat, and the CTA. The scene keeps playing above the box;
-   the box comes and goes on hard cuts.
+3. **Samin himself never goes full screen.** He appears only in a **framed box, centred, at the bottom** (`BOX = (140,
+   1300, 940)`, white border + slate outline + square handles) [Samin, Dec 4: "whenever my camera does come up, it just
+   shows up in the center"], his real room inside, and **the box's top line always behind his head**: his cut-out hair
+   and upper forehead rise over it (`pop` 95, `scale` 0.8), like the Cloudflare MiniMax Short. Check a crop of the line
+   at every window: no line may show through his hair (`finish_box.mjs` firms the hair matte and keeps the overlay on
+   even pixels for that). 4-5 short windows (`SHOWN`): the first ~1.3 s of the hook, 2 short mid-reel moments, the setup
+   line of the fail beat, and the CTA. The scene keeps playing above the box; the box comes and goes on hard cuts.
+3b. **The characters use the box's edges** [Samin, Dec 4: "the character should interact with the edges and use them.
+   Remember that"]. While the box is up, Claude stands, sits or gets flattened on the left of its top edge (`PERCH_L`,
+   feet on `EDGE`) and pixel Samin stands, waves, shrugs or sits with his legs over the right of it (`PERCH_R`); they hop
+   up onto it as it appears and drop to the grass when it goes. Hold the camera still (scale 1, centre y 960) while the
+   box is up, so world positions line up with the box; push and pan again once it is gone. Look for more ways to use
+   any frame on screen: lean on a card's side, peek over its top, sit on a title box.
 4. **His face must stay normal.** Before fixing `SHOWN`, pull frames every 0.2 s of each window
    (`ffmpeg ... fps=5,tile=8x2`) and end a window before any raised brow, grimace or wide-eyed take; the scene carries on
    without him. (OVERFLOW: the hook face goes odd after 1.4 s, the limit line after 23.6 s.)
 5. **Text is a handheld dialog box**: white, slate border, light blue inner border, slate text with a pale shadow; key
-   words in orange. Captions in Jersey 15; while he is shown they sit between the scene and his box (`CAP_BOX_Y` 1150),
+   words in orange. Captions in Jersey 15; while he is shown they sit between the scene and the sprites on his box (`CAP_BOX_Y` 1010),
    otherwise on the grass (y 1675).
 6. **Camera always moving**: push-ins on every reveal, punch zooms on the hits, whip-pans (0.22-0.3 s) between zones,
    moods per zone (slate for the fail, blueprint grid for "how it works", gold beams on the payoff).

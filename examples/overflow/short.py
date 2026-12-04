@@ -63,9 +63,11 @@ MODELS = [
 
 # His box (bottom right, outer edge incl. the 6 px white border) and the stretches it is on screen.
 # finish.mjs reads both from box.json, which main writes beside this file.
-BOX = (420, 1300, 1040)          # left, top, right; it bleeds off the bottom
+BOX = (140, 1300, 940)           # left, top, right: centred [Samin, Dec 4]; it bleeds off the bottom
+EDGE = BOX[1] - 6                # the top of the box outline: Claude and pixel Samin stand on it
+PERCH_L, PERCH_R = BOX[0] + 10, BOX[2] - 180   # where each stands on the top edge, clear of his head
 SHOWN = [(0, 1.26), (8.942, 10.40), (21.597, 23.40), (30.712, 31.95), (41.35, END)]
-CAP_BOX_Y = 1150                 # captions sit between the scene and the box while he is shown
+CAP_BOX_Y = 1010                 # captions sit between the scene and the box while he is shown
 
 CSS = f"""
 /* His face is never full screen [Samin, 2026-12-04]: the page hides the video and finish.mjs draws him into #pbox
@@ -333,6 +335,7 @@ function camF(t, cx, cy, s, d, ease) {
 // The world is always on screen. While he is shown, his box sits bottom right over it (finish.mjs draws him in it),
 // with an optional overlay of scene graphics; modeWorld takes the box and the overlays away.
 const SHOWN = __SHOWN__;
+const EDGE = __EDGE__, PERCH_L = __PL__, PERCH_R = __PR__;
 function modeBox(t, overlaySel) {
   tl.set('.top', {height:1920}, t);
   tl.set('#lvl', {opacity:1}, t);
@@ -389,21 +392,20 @@ function burstAt(ids, t, x, y, spread) {
 
 // ═══ BEAT 1: HOOK (0.00 - 2.93s): the world from frame 0, him in his box until "basically" ═══
 modeBox(0, '#foHook');
-ground(0, FLF);
-tl.set('#g', {x:70, y:FLF}, 0);
+// Claude stands on the left of his box's top edge (the camera holds still while the box is up, so world = screen)
+ground(0, EDGE);
+tl.set('#g', {x:PERCH_L, y:EDGE}, 0);
 pose(0, 'idle');
 camF(0, 540, 960, 1.0, 0);
-camF(0.02, 540, 950, 1.04, 0.6, 'none');
-// BASS DROP on "Claude Code" (0.64s): the bill card slams in, the camera punches, Claude jumps
-camF(0.64, 540, 930, 1.10, 0.10, 'power3.out');
-camF(0.74, 540, 930, 1.13, 0.5, 'none');
+// BASS DROP on "Claude Code" (0.64s): the bill card slams in, Claude jumps on the box edge
 shake(0.64, 7, 3);
 tl.fromTo('#fcard1', {opacity:0, x:-40}, {opacity:1, x:0, duration:0.14, ease:S(3)}, 0.64);
-hop(0.66, 70, FLF, FLF - 130); pose(0.9, 'pointup');
-// "basically" (1.26s) -> his box drops away (the takes after it pull faces); the bill card slides to centre stage big,
-// Claude walks under it in the grass.
+hop(0.66, PERCH_L, EDGE, EDGE - 130); pose(0.9, 'pointup');
+// "basically" (1.26s) -> his box drops away (the takes after it pull faces); Claude drops to the grass and walks
+// under the bill card as it slides to centre stage big.
 modeWorld(1.26);
-pose(1.26, 'run'); moveX(1.26, 0.3, 330, 6); pose(1.56, 'lookur');
+ground(1.26, FLF); tl.to('#g', {y:FLF, duration:0.12, ease:S(4)}, 1.26);
+pose(1.26, 'jump'); pose(1.38, 'run'); moveX(1.38, 0.24, 330, 5); pose(1.62, 'lookur');
 camF(1.26, 540, 980, 1.06, 0);
 camF(1.28, 540, 940, 1.12, 1.62, 'none');
 tl.to('#fcard1', {x:287, y:135, scale:1.75, duration:0.16, ease:S(4)}, 1.26);
@@ -455,12 +457,15 @@ pose(8.942, 'dash'); tl.to('#g', {x:wx(2, 180), duration:0.28, ease:S(6)}, 8.942
 camF(8.942, wx(2, 540), 960, 1.0, 0.28, 'power3.inOut');
 ghosts(8.96, [[650,FLF],[860,FLF],[1080,FLF],[1260,FLF]], 0.25);
 speed(8.96, [1200, 1270, 1340, 1410], 500, 1450);
+// he skids into the box's left edge and hops up onto it
 pose(9.24, 'skid'); puffs(9.24, [[wx(2,160),FLF - 25],[wx(2,280),FLF - 25]]);
+ground(9.30, EDGE); hop(9.30, wx(2, PERCH_L), EDGE, EDGE - 120);
 pose(9.54, 'up');
 pop('#fapi', 9.54, 0.72);
-camF(9.54, wx(2, 540), 920, 1.08, 1.80, 'power1.out');
 tl.fromTo('#fsub', {opacity:0, y:16}, {opacity:1, y:0, duration:0.12, ease:S(3)}, 10.10);
-walk(10.3, 11.4); moveX(10.3, 1.1, wx(2, 240), 12);
+// box gone (10.40): he hops down to the grass, the camera starts its push
+ground(10.40, FLF); hop(10.40, wx(2, 240), FLF, EDGE - 90);
+camF(10.40, wx(2, 540), 920, 1.08, 1.2, 'power1.out');
 // "connects Claude Code" (11.64s) -> pull out wide + animate orange connection wire to real models.png!
 camF(11.64, wx(2, 540), 960, 1.0, 0.24, 'power2.out');
 tl.fromTo('#c2l', {opacity:0, x:-28}, {opacity:1, x:0, duration:0.14, ease:S(3)}, 11.64);
@@ -509,17 +514,18 @@ modeBox(21.597, '#foLimit');
 mood(21.597, '#mBp', 0, 0);
 mood(21.597, '#mSlate', 1, 0);
 tl.set('#z4 h1', {opacity:0}, 21.597); tl.set('#z4 h1', {opacity:1}, 24.788);
-ground(21.597, FLF);
-tl.set('#g', {x:wx(4, 90), y:FLF}, 21.597);
-pose(21.597, 'lookdn');
-camF(21.597, wx(4, 540), 970, 1.0, 0);
-camF(21.62, wx(4, 540), 930, 1.08, 3.1, 'none');
+// Claude sits slumped on the left of the box's top edge; on the 429 he is flattened onto it
+ground(21.597, EDGE);
+tl.set('#g', {x:wx(4, PERCH_L), y:EDGE}, 21.597);
+pose(21.597, 'sit');
+camF(21.597, wx(4, 540), 960, 1.0, 0);
 tl.to('#qbar', {scaleX:1, duration:0.35, ease:S(7)}, 22.10);
 pop('#r429', 22.34, 1.5);
 shake(22.34, 7, 4);
-pose(22.34, 'flat'); pose(22.9, 'lookdn');
-// "just being done" (23.40s): his box drops away before the raised-brow takes; the meme takes the middle
+pose(22.34, 'flat'); pose(22.9, 'sit');
+// "just being done" (23.40s): his box drops away before the raised-brow takes; Claude falls to the grass
 tl.set('#pbox', {opacity:0}, 23.40);
+ground(23.40, FLF); pose(23.40, 'jump'); tl.to('#g', {y:FLF, duration:0.12, ease:S(4)}, 23.40); pose(23.52, 'lookdn');
 playMeme('#mm4', 'm4_', 23, 23.25, 1.48, -1.5);
 tl.to('#mm4', {scale:1.18, y:90, duration:0.25, ease:S(4)}, 23.40);
 
@@ -554,10 +560,12 @@ hop(29.34, wx(4, 730), FLF, FLF - 140);
 pose(30.712, 'dash'); tl.to('#g', {x:wx(5, 110), duration:0.24, ease:S(5)}, 30.712);
 camF(30.712, wx(5, 540), 960, 1.0, 0.24, 'power3.inOut');
 mood(30.712, '#mBp', 1, 0.16);
-pose(30.96, 'skid');
+// he hops up onto the box's left edge and points up at the two models
+ground(30.96, EDGE); hop(30.96, wx(5, PERCH_L), EDGE, EDGE - 120);
 playMeme('#mm5', 'm5_', 1, 31.05, 0.95, 2.0);
 pose(31.20, 'point');
-// "leaves the new model a note" (31.98s) -> Claude grabs HANDOFF.md & runs across with FOLLOW-ZOOM!
+// box gone (31.95): down to the grass; "leaves the new model a note" (31.98s) -> grabs HANDOFF.md, runs across
+ground(31.95, FLF); tl.set('#g', {y:FLF}, 31.95);
 pose(31.98, 'carry');
 tl.set('#book5', {x:130, y:FLF - 205, opacity:1}, 31.98);
 camF(31.98, wx(5, 260), 1160, 1.18, 0.16, 'power2.out');
@@ -619,20 +627,19 @@ pop('#free7', 40.14, 1.35);
 camF(39.65, wx(7, 540), 900, 1.10, 1.65, 'power1.out');
 
 // ═══ BEAT 11: FULL-SCREEN FACE + VIGNETTE CTA SIGN-OFF (41.35 - 43.60s) ═══
-// CTA (41.35 - end): still in the world at zone 7, his box bottom right, Claude waving on the grass to his left
+// CTA (41.35 - end): still in the world at zone 7, his box centred, Claude waving from the box's left edge
 modeBox(41.35, '#foCta');
 tl.set(['#z7 h1', '#dm7', '#mm7'], {opacity:0}, 41.35);
 mood(41.35, '#mGold', 0, 0);
 camF(41.35, wx(7, 540), 960, 1.0, 0);
-camF(41.37, wx(7, 540), 930, 1.06, 2.2, 'none');
-tl.set('#g', {x:wx(7, 90), y:FLF}, 41.35); ground(41.35, FLF);
+tl.set('#g', {x:wx(7, PERCH_L), y:EDGE}, 41.35); ground(41.35, EDGE);
 pose(41.35, 'wave');
 pop('#cta7', 41.44, 1.4);
 tl.fromTo('#ctaSub', {opacity:0, y:16}, {opacity:1, y:0, duration:0.14, ease:S(3)}, 41.95);
 tl.fromTo('#ctaCard', {opacity:0, y:28}, {opacity:1, y:0, duration:0.14, ease:S(3)}, 41.92);
 [42.1, 42.5, 42.9, 43.3].forEach((t, i) => tl.set('#ctaCur', {opacity: i % 2 ? 1 : 0}, t));
 pose(41.9, 'idle'); pose(42.1, 'wave'); pose(42.4, 'idle'); pose(42.6, 'wave');
-hop(42.30, wx(7, 90), FLF, FLF - 110);
+hop(42.30, wx(7, PERCH_L), EDGE, EDGE - 110);
 pose(42.54, 'point');
 
 // ═══ his two short appearances mid-reel (the box only; the scene keeps playing above it) ═══
@@ -645,38 +652,44 @@ STAGE = gba.sam_stage(10)
 CSS += gba.SAM_CSS
 SAM = """
 const F = FLF;
-// hook: he waves from the grass left of his box; on the drop he cheers; then walks over to point at the bill
-sat(0, 250, F, 'wave'); spose(0.3, 'idle'); spose(0.64, 'up'); spose(0.95, 'idle');
-swalk(1.26, 1.7); smove(1.26, 0.44, 600); spose(1.7, 'point'); shop(2.14, 600, F);
+// While his box is up, pixel Samin stands (or sits, legs over the edge) on the right of its top edge, and drops to
+// the grass when it goes [Samin, 2026-12-04: "the character should interact with the edges and use them"].
+function sdrop(t) { spose(t, 'jump'); tl.to('#sam', {y: F, duration: 0.12, ease: 'steps(4)'}, t); spose(t + 0.12, 'idle'); }
+// hook: waves from the box edge; cheers on the drop; drops off and walks over to point at the bill
+sat(0, PERCH_R, EDGE, 'wave'); spose(0.3, 'idle'); spose(0.64, 'up'); spose(0.95, 'idle');
+sdrop(1.26); swalk(1.38, 1.7); smove(1.38, 0.32, 600); spose(1.7, 'point'); shop(2.14, 600, F);
 // zone 1: he pulls the lever with Claude, points at the proof, jumps on "7 billion"
 spose(2.931, 'walk'); smove(2.931, 0.6, 180); spose(3.53, 'idle'); spose(3.66, 'up'); spose(3.95, 'point');
 spose(5.45, 'idle'); shop(5.62, 180, F); spose(6.3, 'point'); spose(7.48, 'up');
 // zone 2: dashes after Claude, cheers the title, types the connection, jumps on "600"
-spose(8.942, 'walk'); smove(8.942, 0.3, wx(2, 30)); spose(9.25, 'idle'); spose(9.54, 'up'); spose(10.1, 'idle');
+sat(8.942, wx(2, PERCH_R), EDGE, 'wave'); spose(9.25, 'idle'); spose(9.54, 'up'); spose(10.1, 'idle');
+sdrop(10.40); swalk(10.52, 11.3); smove(10.52, 0.78, wx(2, 30));
 spose(11.64, 'type'); spose(12.3, 'point'); shop(13.04, wx(2, 30), F); spose(14.1, 'up');
 // zone 3: points at each model as it lands
 spose(15.80, 'walk'); smove(15.80, 0.24, wx(3, -20)); spose(16.04, 'point'); spose(18.6, 'idle'); spose(18.7, 'point'); spose(20.6, 'up');
 // limit: he shrugs on the 429 next to the drooping Claude
-sat(21.597, wx(4, 250), F, 'idle'); spose(22.34, 'shrug'); spose(23.4, 'idle');
+sat(21.597, wx(4, PERCH_R), EDGE + 30, 'sit'); spose(22.34, 'shrug'); tl.set('#sam', {y: EDGE}, 22.34);
+spose(22.9, 'sit'); tl.set('#sam', {y: EDGE + 30}, 22.9); sdrop(23.40);
 // zone 4: runs to the lever with Claude, cheers the switch, points at the live chain
 spose(24.86, 'walk'); swalk(24.86, 25.9); smove(24.86, 1.0, wx(4, 540)); spose(26.70, 'up'); spose(27.2, 'point');
 spose(28.2, 'up'); spose(28.6, 'point'); shop(29.34, wx(4, 540), F);
 // zone 5: waves Model B over; walks the handoff with Claude; types the note
-spose(30.712, 'walk'); smove(30.712, 0.24, wx(5, 300)); spose(30.96, 'wave'); spose(31.5, 'idle');
+sat(30.712, wx(5, PERCH_R), EDGE, 'wave'); spose(31.5, 'point'); sdrop(31.95);
 swalk(32.1, 33.0); smove(32.1, 0.9, wx(5, 560)); spose(33.02, 'up'); spose(33.4, 'type'); spose(34.84, 'point');
 // zone 6: watches Claude crouch, cheers the smash
 spose(35.712, 'walk'); smove(35.712, 0.24, wx(6, 130)); spose(35.96, 'idle'); spose(37.75, 'idle'); shop(38.30, wx(6, 130), F);
 // zone 7: the setup is free; CTA: waves next to Claude, left of his box
 spose(39.221, 'walk'); smove(39.221, 0.24, wx(7, 520)); spose(39.5, 'up'); spose(40.14, 'point');
-sat(41.35, wx(7, 260), F, 'wave'); spose(41.9, 'idle'); spose(42.1, 'wave'); spose(42.6, 'point');
+sat(41.35, wx(7, PERCH_R), EDGE, 'wave'); spose(41.9, 'idle'); spose(42.1, 'wave'); shop(42.38, wx(7, PERCH_R), EDGE); spose(42.7, 'wave');
 """
 JS = gba.SAM_JS + JS + SAM
 JS = JS.replace("__T__", json.dumps({"h1": L_H1, "h2": L_H2, "h3": L_H3}, ensure_ascii=False))
 JS = JS.replace("__SHOWN__", json.dumps(SHOWN)).replace("__CAPY__", str(CAP_BOX_Y))
+JS = JS.replace("__EDGE__", str(EDGE)).replace("__PL__", str(PERCH_L)).replace("__PR__", str(PERCH_R))
 
 # where finish.mjs draws him: the box's inner rect (inside the 6 px border), how far his hair rises over the top line,
 # and where his head sits (measured on the cut-out: head top y 330, centre x 510 in face_full.mp4)
-BOXJSON = dict(shown=SHOWN, inner=[BOX[0] + 6, BOX[1] + 6, BOX[2] - 6, 1920], pop=85, scale=0.72, head=[510, 330])
+BOXJSON = dict(shown=SHOWN, inner=[BOX[0] + 6, BOX[1] + 6, BOX[2] - 6, 1920], pop=95, scale=0.8, head=[510, 330])
 
 if __name__ == "__main__":
     (HERE / "box.json").write_text(json.dumps(BOXJSON, indent=1))

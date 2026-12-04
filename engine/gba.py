@@ -259,6 +259,9 @@ SAM = {
           "..TTTTTTTTTT..", "..PPPPPPPPPP..", "..PPPPPPPPPP..", "..QQQ....QQQ.."],
  "shrug": _HEAD + ["F.TTTTTTTTTT.F", "FTTTTTTTTTTTTF", ".TtTTTTTTTTtT.", "..TTTTTTTTTT..", "..TTTTTTTTTT..",
                    "..TTTTTTTTTT..", "..PPPPPPPPPP..", "..PPPp..pPPP..", "..PPp....pPP..", "..QQQ....QQQ.."],
+ # sitting on an edge, legs over it: place him 30 px below the edge so the seat is on it
+ "sit": _HEAD + ["..TTTTTTTTTT..", ".TtTTTTTTTTtT.", "FTtTTTTTTTTtTF", "F.TTTTTTTTTT.F", "..PPPPPPPPPP..",
+                 "..PPP....PPP..", "..PP......PP..", "..QQ......QQ.."],
  "type": _HEAD + ["..TTTTTTTTTT..", ".TtTTTTTTTTtT.", ".TtTTTTTTTTtT.", "FFFTTTTTTTTFFF", "..TTTTTTTTTT..",
                   "..TTTTTTTTTT..", "..PPPPPPPPPP..", "..PPPp..pPPP..", "..PPp....pPP..", "..QQQ....QQQ.."],
 }

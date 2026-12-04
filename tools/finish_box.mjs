@@ -14,7 +14,10 @@ const box = JSON.parse(fs.readFileSync(opt('--box'), 'utf8'));
 const FACE = opt('--face'), MASK = opt('--mask');
 
 const [x0, y0, x1, y1] = box.inner;
-const w = x1 - x0, h = y1 - y0, pop = box.pop, s = box.scale ?? 1;
+// overlay on a 4:2:0 frame rounds x/y to even numbers: an odd pop left a 1 px slice of the box's white border showing
+// through his hair. Keep it even, and run the hair layer 4 px down over the room (same pixels) so the seam never shows.
+const pop = box.pop + (box.pop % 2), s = box.scale ?? 1, SEAM = 4;
+const w = x1 - x0, h = y1 - y0;
 const cx = (x0 + x1) / 2;
 const ox = Math.round(cx - box.head[0] * s), oy = Math.round(y0 - pop - box.head[1] * s);
 const sx = x0 - ox, syRoom = y0 - oy, syPop = y0 - pop - oy;
@@ -25,8 +28,9 @@ const sc = s === 1 ? '' : `scale=iw*${s}:ih*${s},`;
 const fc = [
   `[1:v]${sc}split[f1][f2]`,
   `[f1]crop=${w}:${h}:${sx}:${syRoom}[room]`,
-  `[2:v]${sc}format=gray,crop=${w}:${pop}:${sx}:${syPop}[m]`,
-  `[f2]crop=${w}:${pop}:${sx}:${syPop},format=rgba[hd]`,
+  // the hair edge comes out of Vision half see-through: firm it up, or the box's top line shows through his hair
+  `[2:v]${sc}format=gray,crop=${w}:${pop + SEAM}:${sx}:${syPop},lut=y='clip((val-60)*2.4,0,255)'[m]`,
+  `[f2]crop=${w}:${pop + SEAM}:${sx}:${syPop},format=rgba[hd]`,
   `[hd][m]alphamerge[pop]`,
   `[0:v][room]overlay=${x0}:${y0}:enable='${en}'[a]`,
   `[a][pop]overlay=${x0}:${y0 - pop}:enable='${en}',format=yuv420p[v]`,
