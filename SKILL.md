@@ -66,13 +66,21 @@ Push every commit to this skill's own repo (`Samin12/pokemon-claude-reels`, priv
    **plays straight through** (no cut on the fail line). One half-second breath before the biggest hit is fine
    (`music.cuts`). `startFrom` 2.56 lands the theme's entry on the hook's key word at ~0.64 s (move it if the key word
    moves). Bass drop + punch on that word, `lib_*` SFX from the reel engine, meme sounds at 0.16-0.20.
-9. **It ends on two CTAs** [Samin, Dec 4: "we should make it with two CTAs at the end"], both in his last box window:
-   first `Comment WORD for the guide.` (the "comment WORD" dialog box, then the card typing WORD), then `Or copy the link
-   and give this to your agent. Get the guide.` (the "or copy the link" box, a COPY LINK chip, the link typing into a
-   "give it to your agent" card, then GET THE GUIDE; pixel Samin types it, Claude points). `new.mjs` writes both lines
-   into the script (the reel engine's `tools/ctas.mjs`: it keeps the script's comment word, or uses the slug in CAPS);
-   the template's CTA block has both (`CTA_WORD`, and `CTA1` / `CTA2` pinned to "@comment" and "@copy the link").
-   The hyperedit reels end the same way.
+9. **It ends on two CTAs** [Samin, Dec 4, 2026: "there needs to be two CTAs. One of them is for Instagram where I want
+   people to comment, and the other one is just to follow for more"], both in his last box window: first the Instagram
+   comment ask `Comment WORD for the guide.` (the "comment WORD" dialog box, then the card typing WORD), then a
+   follow-for-more line, e.g. `Follow for more AI tools like this.` (the "follow for more" box and a profile card with his
+   handle and a FOLLOW button; pixel Samin hops up and presses it, it flips to FOLLOWING). No link, no placeholder URL.
+   This replaces the earlier second CTA "Or copy the link and give this to your agent. Get the guide." `new.mjs` writes
+   both lines into the script (the reel engine's `tools/ctas.mjs`: it keeps the script's comment word and follow line, or
+   uses the slug in CAPS and "Follow for more AI tools like this."); the template's CTA block has both (`CTA_WORD`, and
+   `CTA1` / `CTA2` pinned to "@comment" and "@follow for"). The hyperedit reels end the same way.
+10. **Never a line saying he hasn't tried, tested or used it** ("I haven't tried it yet") [Samin, Dec 4, 2026]. Stay
+   accurate by not claiming a trial; "it's early, you set it up by hand" is fine.
+11. **"Both styles"** means a Pokemon Claude version plus a hyperedit version (the hyperedit-reels skill) of the same
+   script [Samin, Dec 4, 2026].
+12. **No meme ever covers the proof** [Samin, Dec 4, 2026, on the Agent Pages reel]: put the meme beside or under the
+   screenshots, or hide the proof while the meme plays.
 
 ## Make one (script in, reel out)
 
