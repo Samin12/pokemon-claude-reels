@@ -25,9 +25,10 @@ const probeDur = (f) => +sh('ffprobe', ['-v', 'error', '-show_entries', 'format=
 const log = (m) => console.log(`[new ${slug}] ${m}`);
 
 for (const d of ['assets', 'img/memes', 'img/logos', 'v2/sky_dynamic']) fs.mkdirSync(path.join(W, d), { recursive: true });
-// every reel ends on the two CTAs [Samin, Dec 4, 2026]: "Comment WORD for the guide." + a follow-for-more line ("Follow for
-// more AI tools like this."). The reel engine's ctas.mjs writes them in (keeps the script's comment word and follow line,
-// else the slug in CAPS); it also drops the retired "Or copy the link and give this to your agent" line.
+// two exports per reel, one CTA each [Samin, Dec 4, 2026]: Instagram ends on "Comment WORD for the guide.", YouTube on a
+// follow-for-more line ("Follow for more AI tools like this."). This take is voiced once with both lines (the reel engine's
+// ctas.mjs writes them in, keeps the script's comment word and follow line, drops the retired copy-the-link line);
+// tools/finish.mjs cuts the two exports from it.
 const { ensureCtas } = await import(path.join(ENGINE, 'tools/ctas.mjs'));
 const cta = ensureCtas(fs.readFileSync(scriptIn, 'utf8'), slug);
 if (cta.changed) log(`script: ending set to the two CTAs (comment word ${cta.word})`);

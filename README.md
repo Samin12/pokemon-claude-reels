@@ -34,8 +34,9 @@ flattened, and drop back to the grass when it goes.
 **Samin never goes full screen.** He appears in a centred framed box at the bottom: his room inside, his cut-out hair
 over the top line, and only for a few short windows chosen where his face looks normal.
 
-**Two CTAs at the end.** "Comment WORD for the guide" for Instagram, then a follow-for-more line ("Follow for more AI
-tools like this"): pixel Samin presses a FOLLOW button on his profile card. `new.mjs` writes both lines into the script.
+**Two exports, one CTA each.** The Instagram export ends on "Comment WORD for the guide"; the YouTube export ends on
+"Follow for more AI tools like this" (pixel Samin presses a FOLLOW button on his profile card). Everything before the CTA
+is the same. The take is voiced once with both lines and `finish.mjs` cuts the two exports from it.
 
 **Sound.** The bed is the Hoenn Pokemon theme and it plays straight through. There's a bass drop on the hook's key word,
 whooshes between scenes, and meme sounds on the punchlines. The mix is mastered to -14 LUFS.

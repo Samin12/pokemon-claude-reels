@@ -19,7 +19,7 @@ Read that folder's `LOOK.md` for the engine helpers (`cam`, `pose`, `hop`, `move
 | Here | What it does |
 |---|---|
 | `tools/new.mjs <slug> <script.txt>` | Inputs from a script: his voice (ElevenLabs PVC clone, best of 4 takes), word timings, his face (HeyGen Avatar 6 twin, `motion_expressiveness: less`), the cut-out, a face sheet, the template spec and mix plan. ~5-8 min |
-| `tools/finish.mjs <slug>` | Check, render, box, mix, deliver: `<CE>/out/<slug>_pokemon.mp4` + a copy and contact sheet in `/private/tmp/claude-501/show/`. ~3.5 min |
+| `tools/finish.mjs <slug>` | Cuts the take into its two exports (rule 9) with the reel engine's `tools/variants.mjs`, then for each: check, render, box, mix, deliver `<CE>/out/<slug>-ig_pokemon.mp4` (Instagram) and `<slug>-yt_pokemon.mp4` (YouTube) + copies and contact sheets in `/private/tmp/claude-501/show/`. ~3.5 min each |
 | `engine/gba.py` | The handheld finish: outlined + shaded sprites, sky, clouds, trees, houses, flowers, tall grass, dialog-box text, and the **8-bit Samin** sprite (`sam_stage`; JS `spose`/`swalk`/`smove`/`sat`/`shop`; poses idle, walk, wave, point, up, jump, shrug, sit, type). Linked into the sky look by `install.sh`; `plus.prep` applies it to every sky+ short |
 | `tools/matte.sh` | Cuts him out of every frame of a face video (Apple Vision) and prints his head position for `BOXJSON["head"]` |
 | `tools/finish_box.mjs` | Draws his room into the box and his cut-out hair over the box's top line |
@@ -66,17 +66,19 @@ Push every commit to this skill's own repo (`Samin12/pokemon-claude-reels`, priv
    **plays straight through** (no cut on the fail line). One half-second breath before the biggest hit is fine
    (`music.cuts`). `startFrom` 2.56 lands the theme's entry on the hook's key word at ~0.64 s (move it if the key word
    moves). Bass drop + punch on that word, `lib_*` SFX from the reel engine, meme sounds at 0.16-0.20.
-9. **It ends on two CTAs** [Samin, Dec 4, 2026: "there needs to be two CTAs. One of them is for Instagram where I want
-   people to comment, and the other one is just to follow for more"], both in his last box window: first the Instagram
-   comment ask `Comment WORD for the guide.` (the "comment WORD" dialog box, then the card typing WORD), then a
-   follow-for-more line, e.g. `Follow for more AI tools like this.` (the "follow for more" box and a profile card with his
-   handle and a FOLLOW button; pixel Samin hops up and presses it, it flips to FOLLOWING). No link, no placeholder URL.
-   This replaces the earlier second CTA "Or copy the link and give this to your agent. Get the guide." `new.mjs` writes
-   both lines into the script (the reel engine's `tools/ctas.mjs`: it keeps the script's comment word and follow line, or
-   uses the slug in CAPS and "Follow for more AI tools like this."); the template's CTA block has both (`CTA_WORD`, and
-   `CTA1` / `CTA2` pinned to "@comment" and "@follow for"). The hyperedit reels end the same way.
-10. **Never a line saying he hasn't tried, tested or used it** ("I haven't tried it yet") [Samin, Dec 4, 2026]. Stay
-   accurate by not claiming a trial; "it's early, you set it up by hand" is fine.
+9. **Two exports, one CTA each, identical before the CTA** [Samin, Dec 4, 2026: "there should be two versions ... One
+   version should end with comment pages for the guide, and then the second version should be YouTube version ...
+   Because YouTube doesn't have any DMs per se. We need to always remember to do these double CTAs, like different CTAs
+   for the same video."]: the **Instagram** export ends on `Comment WORD for the guide.` (his last box window: the
+   "comment WORD" dialog box, then the card typing WORD); the **YouTube** export ends on a follow-for-more line, e.g.
+   `Follow for more AI tools like this.` (the "follow for more" box and a profile card with his handle and a FOLLOW
+   button; pixel Samin hops up and presses it, it flips to FOLLOWING; no link). Never both cards in one export. How:
+   `new.mjs` voices the take once with both lines at the end (the reel engine's `tools/ctas.mjs`), the spec reads its
+   export from the slug (`VARIANT`), and `finish.mjs` cuts `<slug>-ig` and `<slug>-yt` from the take with the engine's
+   `tools/variants.mjs` (voice, face, mask and words, cut in the silences next to the dropped line) and renders each.
+   The old "Or copy the link and give this to your agent. Get the guide." is retired. The hyperedit reels do the same.
+10. **Never hedge** [Samin, Dec 4, 2026: "dony say its early cut that part out"]: no "it's early", no "you set it up by
+   hand", no "I haven't tried it yet" (or tested, or used). Stay accurate by leaving those claims out.
 11. **"Both styles"** means a Pokemon Claude version plus a hyperedit version (the hyperedit-reels skill) of the same
    script [Samin, Dec 4, 2026].
 12. **No meme ever covers the proof** [Samin, Dec 4, 2026, on the Agent Pages reel]: put the meme beside or under the
@@ -85,13 +87,13 @@ Push every commit to this skill's own repo (`Samin12/pokemon-claude-reels`, priv
 ## Make one (script in, reel out)
 
 1. `node tools/new.mjs <slug> <script.txt>` (from this folder). Use a short lowercase slug. It sets the script's ending to
-   the two CTAs (rule 9) and prints the comment word.
+   the take's two CTA lines (rule 9: the exports keep one each) and prints the comment word.
 2. **Plan the edit** on paper first, one zone per beat (a beat = one or two sentences): what Claude does on the key
    word, what pixel Samin does, the proof shown, the meme, the mood, and the 4-5 box windows from `face_sheet.jpg`.
    Gather real proof (the repo page, the product's own screens) with the browser tools into `work/<slug>/img/`; memes
    from `~/SaminOS/Projects/reel-engine/library/memes` (`reel memes <words>`), image sequences as `img/memes/<id>/001.jpg..`.
 3. **Write `work/<slug>/v2/sky_dynamic/short.py`** from the template: `END` (from new.mjs), `BEATS`, `MODELS`-style
-   data, the zones `Z1`..`Zn` and `SCENES`, the HUD overlays for the box windows, `SHOWN` (the last window covers both CTAs), `CTA_WORD`, `CTA1`/`CTA2`, `BOXJSON["head"]` (matte.sh
+   data, the zones `Z1`..`Zn` and `SCENES`, the HUD overlays for the box windows, `SHOWN` (the last window starts on the export's CTA), `CTA_WORD`, `CTA` per `VARIANT` (rule 9), `BOXJSON["head"]` (matte.sh
    prints it), the Claude choreography in `JS` and pixel Samin in `SAM`. Pin every time to a spoken word in `words.json`.
    Keep OVERFLOW's helpers (`modeBox`, `modeWorld`, `camF`, `playMeme`, `burstAt`, `pop`) and patterns.
 4. **Retime `work/<slug>/mix.json`**: the drop on the hook's key word, a whoosh on every zone change, pops on lists,

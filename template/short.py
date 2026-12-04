@@ -13,8 +13,11 @@ import gba  # noqa: E402  handheld-RPG finish [Samin, 2026-12-04]
 from gba import blk, svg  # noqa: E402  outlined + shaded sprites, also in the HUD built at import time
 from sprites import BOOK, LEVER_UP, LEVER_DN  # noqa: E402
 
-W = REPO / "work/overflow-sky"
+W = REPO / "work/overflow-sky"   # new.mjs writes the spec into work/<slug>/v2/sky_dynamic: set W = HERE.parents[1] there
 NAME = "overflow-sky-dynamic"
+# one CTA per export [Samin, Dec 4, 2026]: tools/finish.mjs cuts <slug>-ig (Instagram: "Comment WORD for the guide.") and
+# <slug>-yt (YouTube: "Follow for more ...") from the take; the export is read from the work folder's name
+VARIANT = "yt" if W.name.endswith("-yt") else "ig"
 OUT = HERE
 IMG = W / "img"
 WORDS = W / "words.json"
@@ -175,9 +178,10 @@ HUD = f"""
   <div class="meme" id="mm4" style="left:200px;top:640px;width:680px;height:382px">{frames("mm4f", "m4_", 23, "assets/img/memes/xp_error")}</div>
  </div>
 
- <!-- THE TWO CTAs [Samin, Dec 4, 2026]: CTA 1 "Comment WORD for the guide." (Instagram) then CTA 2 a follow-for-more line
-      ("Follow for more AI tools like this."): his handle and a FOLLOW button pixel Samin presses. No link. Both in his box
-      window; set CTA_WORD, HANDLE and the two times (CTA1 = "@comment", CTA2 = "@follow for") in the JS. -->
+ <!-- THE CTA, one per export [Samin, Dec 4, 2026]: the Instagram export shows only the comment card ("Comment WORD for the
+      guide."), the YouTube export only the follow card ("Follow for more AI tools like this.": his handle and a FOLLOW button
+      pixel Samin presses; no link). Both live here; the JS shows the one for VARIANT. Set CTA_WORD, HANDLE and CTA (the
+      export's CTA time, pinned to "@comment" or "@follow for") in the JS. -->
  <div class="face-overlay" id="foCta">
   <div class="ctr" style="top:200px"><div class="cloudbox" id="cta7" style="font-size:104px;line-height:1;padding:24px 48px 10px;opacity:0">comment <span style="color:{OR}">{CTA_WORD}</span></div></div>
   <div class="ctr" style="top:372px"><div class="chip" id="ctaSub" style="position:relative;background:{GRN};color:#fff;font-size:28px;padding:8px 22px;opacity:0">FOR THE FREE GUIDE</div></div>
@@ -639,31 +643,32 @@ playMeme('#mm7', 'm7_', 25, 39.65, 1.65, -2.5);
 pop('#free7', 40.14, 1.35);
 camF(39.65, wx(7, 540), 900, 1.10, 1.65, 'power1.out');
 
-// ═══ THE TWO CTAs (every reel, Samin Dec 4), both in his box window, still in the last zone ═══
-// CTA1 = "@comment" (Comment WORD for the guide), CTA2 = "@follow for" (Follow for more AI tools like this) [Samin, Dec 4, 2026].
-// Get the guide). Pin both to words.json. Claude waves then points from the box's left edge.
-const CTA1 = 41.35, CTA2 = 42.55;
-modeBox(41.35, '#foCta');
-tl.set(['#z7 h1', '#dm7', '#mm7'], {opacity:0}, 41.35);
-mood(41.35, '#mGold', 0, 0);
-camF(41.35, wx(7, 540), 960, 1.0, 0);
-tl.set('#g', {x:wx(7, PERCH_L), y:EDGE}, 41.35); ground(41.35, EDGE);
-pose(41.35, 'wave');
-pop('#cta7', 41.44, 1.4);
-tl.fromTo('#ctaSub', {opacity:0, y:16}, {opacity:1, y:0, duration:0.14, ease:S(3)}, 41.95);
-tl.fromTo('#ctaCard', {opacity:0, y:28}, {opacity:1, y:0, duration:0.14, ease:S(3)}, 41.92);
-[42.1, 42.5].forEach((t, i) => tl.set('#ctaCur', {opacity: i % 2 ? 1 : 0}, t));
-pose(41.9, 'idle'); pose(42.1, 'wave');
-// CTA 2: the comment card gives way to the follow card; pixel Samin hops up and presses FOLLOW, it flips to FOLLOWING
-tl.set(['#cta7', '#ctaSub', '#ctaCard'], {opacity:0}, CTA2);
-pop('#ctaB', CTA2 + 0.04, 1.4);
-tl.fromTo('#ctaSubB', {opacity:0, y:16}, {opacity:1, y:0, duration:0.14, ease:S(3)}, CTA2 + 0.2);
-tl.fromTo('#ctaCardB', {opacity:0, y:28}, {opacity:1, y:0, duration:0.14, ease:S(3)}, CTA2 + 0.25);
-tl.to('#fbtn', {scale:0.9, duration:0.06, ease:S(2)}, CTA2 + 0.75);
-tl.set('#fbtn', {opacity:0}, CTA2 + 0.83);
-tl.fromTo('#fbtn2', {opacity:0, scale:0.9}, {opacity:1, scale:1, duration:0.1, ease:S(3)}, CTA2 + 0.83);
-hop(CTA2, wx(7, PERCH_L), EDGE, EDGE - 110);
-pose(CTA2 + 0.2, 'point');
+// ═══ THE CTA, one per export [Samin, Dec 4, 2026], in his last box window, still in the last zone ═══
+// Instagram (VARIANT "ig"): the comment card, CTA pinned to "@comment". YouTube ("yt"): the follow card, CTA pinned to
+// "@follow for". Pin it to words.json. Claude waves then points from the box's left edge.
+const CTA = 41.35;
+modeBox(CTA, '#foCta');
+tl.set(['#z7 h1', '#dm7', '#mm7'], {opacity:0}, CTA);
+mood(CTA, '#mGold', 0, 0);
+camF(CTA, wx(7, 540), 960, 1.0, 0);
+tl.set('#g', {x:wx(7, PERCH_L), y:EDGE}, CTA); ground(CTA, EDGE);
+pose(CTA, 'wave');
+if (VARIANT === 'ig') {
+  pop('#cta7', CTA + 0.09, 1.4);
+  tl.fromTo('#ctaSub', {opacity:0, y:16}, {opacity:1, y:0, duration:0.14, ease:S(3)}, CTA + 0.6);
+  tl.fromTo('#ctaCard', {opacity:0, y:28}, {opacity:1, y:0, duration:0.14, ease:S(3)}, CTA + 0.57);
+  [0.75, 1.15].forEach((d, i) => tl.set('#ctaCur', {opacity: i % 2 ? 1 : 0}, CTA + d));
+  pose(CTA + 0.55, 'idle'); pose(CTA + 0.75, 'point');
+} else {
+  // the follow card; pixel Samin hops up and presses FOLLOW, it flips to FOLLOWING
+  pop('#ctaB', CTA + 0.06, 1.4);
+  tl.fromTo('#ctaSubB', {opacity:0, y:16}, {opacity:1, y:0, duration:0.14, ease:S(3)}, CTA + 0.2);
+  tl.fromTo('#ctaCardB', {opacity:0, y:28}, {opacity:1, y:0, duration:0.14, ease:S(3)}, CTA + 0.25);
+  tl.to('#fbtn', {scale:0.9, duration:0.06, ease:S(2)}, CTA + 0.75);
+  tl.set('#fbtn', {opacity:0}, CTA + 0.83);
+  tl.fromTo('#fbtn2', {opacity:0, scale:0.9}, {opacity:1, scale:1, duration:0.1, ease:S(3)}, CTA + 0.83);
+  pose(CTA + 0.3, 'point');
+}
 
 // ═══ his two short appearances mid-reel (the box only; the scene keeps playing above it) ═══
 modeBox(8.942); tl.set('#pbox', {opacity:0}, 10.40);
@@ -703,10 +708,11 @@ swalk(32.1, 33.0); smove(32.1, 0.9, wx(5, 560)); spose(33.02, 'up'); spose(33.4,
 spose(35.712, 'walk'); smove(35.712, 0.24, wx(6, 130)); spose(35.96, 'idle'); spose(37.75, 'idle'); shop(38.30, wx(6, 130), F);
 // zone 7: the setup is free; CTA: waves next to Claude, left of his box
 spose(39.221, 'walk'); smove(39.221, 0.24, wx(7, 520)); spose(39.5, 'up'); spose(40.14, 'point');
-sat(41.35, wx(7, PERCH_R), EDGE, 'wave'); spose(41.9, 'idle'); spose(42.1, 'wave');
-shop(CTA2 + 0.6, wx(7, PERCH_R), EDGE); spose(CTA2 + 0.85, 'point'); spose(CTA2 + 1.2, 'up');   // CTA 2: he presses FOLLOW
+sat(CTA, wx(7, PERCH_R), EDGE, 'wave'); spose(CTA + 0.55, 'idle');
+if (VARIANT === 'ig') { spose(CTA + 0.6, 'type'); spose(CTA + 1.3, 'wave'); }                     // types the comment word
+else { shop(CTA + 0.6, wx(7, PERCH_R), EDGE); spose(CTA + 0.85, 'point'); spose(CTA + 1.2, 'up'); }   // presses FOLLOW
 """
-JS = gba.SAM_JS + JS + SAM
+JS = gba.SAM_JS + f"const VARIANT = '{VARIANT}';\n" + JS + SAM
 JS = JS.replace("__T__", json.dumps({"h1": L_H1, "h2": L_H2, "h3": L_H3}, ensure_ascii=False))
 JS = JS.replace("__SHOWN__", json.dumps(SHOWN)).replace("__CAPY__", str(CAP_BOX_Y))
 JS = JS.replace("__EDGE__", str(EDGE)).replace("__PL__", str(PERCH_L)).replace("__PR__", str(PERCH_R))
