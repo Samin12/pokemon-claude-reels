@@ -66,16 +66,24 @@ Push every commit to this skill's own repo (`Samin12/pokemon-claude-reels`, priv
    **plays straight through** (no cut on the fail line). One half-second breath before the biggest hit is fine
    (`music.cuts`). `startFrom` 2.56 lands the theme's entry on the hook's key word at ~0.64 s (move it if the key word
    moves). Bass drop + punch on that word, `lib_*` SFX from the reel engine, meme sounds at 0.16-0.20.
+9. **It ends on two CTAs** [Samin, Dec 4: "we should make it with two CTAs at the end"], both in his last box window:
+   first `Comment WORD for the guide.` (the "comment WORD" dialog box, then the card typing WORD), then `Or copy the link
+   and give this to your agent. Get the guide.` (the "or copy the link" box, a COPY LINK chip, the link typing into a
+   "give it to your agent" card, then GET THE GUIDE; pixel Samin types it, Claude points). `new.mjs` writes both lines
+   into the script (the reel engine's `tools/ctas.mjs`: it keeps the script's comment word, or uses the slug in CAPS);
+   the template's CTA block has both (`CTA_WORD`, and `CTA1` / `CTA2` pinned to "@comment" and "@copy the link").
+   The hyperedit reels end the same way.
 
 ## Make one (script in, reel out)
 
-1. `node tools/new.mjs <slug> <script.txt>` (from this folder). Use a short lowercase slug.
+1. `node tools/new.mjs <slug> <script.txt>` (from this folder). Use a short lowercase slug. It sets the script's ending to
+   the two CTAs (rule 9) and prints the comment word.
 2. **Plan the edit** on paper first, one zone per beat (a beat = one or two sentences): what Claude does on the key
    word, what pixel Samin does, the proof shown, the meme, the mood, and the 4-5 box windows from `face_sheet.jpg`.
    Gather real proof (the repo page, the product's own screens) with the browser tools into `work/<slug>/img/`; memes
    from `~/SaminOS/Projects/reel-engine/library/memes` (`reel memes <words>`), image sequences as `img/memes/<id>/001.jpg..`.
 3. **Write `work/<slug>/v2/sky_dynamic/short.py`** from the template: `END` (from new.mjs), `BEATS`, `MODELS`-style
-   data, the zones `Z1`..`Zn` and `SCENES`, the HUD overlays for the box windows, `SHOWN`, `BOXJSON["head"]` (matte.sh
+   data, the zones `Z1`..`Zn` and `SCENES`, the HUD overlays for the box windows, `SHOWN` (the last window covers both CTAs), `CTA_WORD`, `CTA1`/`CTA2`, `BOXJSON["head"]` (matte.sh
    prints it), the Claude choreography in `JS` and pixel Samin in `SAM`. Pin every time to a spoken word in `words.json`.
    Keep OVERFLOW's helpers (`modeBox`, `modeWorld`, `camF`, `playMeme`, `burstAt`, `pop`) and patterns.
 4. **Retime `work/<slug>/mix.json`**: the drop on the hook's key word, a whoosh on every zone change, pops on lists,

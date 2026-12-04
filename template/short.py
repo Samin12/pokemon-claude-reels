@@ -68,6 +68,7 @@ EDGE = BOX[1] - 6                # the top of the box outline: Claude and pixel 
 PERCH_L, PERCH_R = BOX[0] + 10, BOX[2] - 180   # where each stands on the top edge, clear of his head
 SHOWN = [(0, 1.26), (8.942, 10.40), (21.597, 23.40), (30.712, 31.95), (41.35, END)]
 CAP_BOX_Y = 1010                 # captions sit between the scene and the box while he is shown
+CTA_WORD = "OVERFLOW"            # the comment word of CTA 1 (new.mjs prints it; it is the Gumroad permalink too)
 
 CSS = f"""
 /* His face is never full screen [Samin, 2026-12-04]: the page hides the video and finish.mjs draws him into #pbox
@@ -173,14 +174,22 @@ HUD = f"""
   <div class="meme" id="mm4" style="left:200px;top:640px;width:680px;height:382px">{frames("mm4f", "m4_", 23, "assets/img/memes/xp_error")}</div>
  </div>
 
- <!-- FACE BEAT #3 (41.35 - 43.60s): Personal CTA sign-off with warm vignette + Comment OVERFLOW cloudbox -->
+ <!-- THE TWO CTAs (every reel, Samin Dec 4): CTA 1 "Comment WORD for the guide." then CTA 2 "Or copy the link and give
+      this to your agent. Get the guide." Both in his box window; set CTA_WORD and the two times (CTA1, CTA2) in the JS. -->
  <div class="face-overlay" id="foCta">
-  <div class="ctr" style="top:200px"><div class="cloudbox" id="cta7" style="font-size:104px;line-height:1;padding:24px 48px 10px;opacity:0">comment <span style="color:{OR}">OVERFLOW</span></div></div>
-  <div class="ctr" style="top:372px"><div class="chip" id="ctaSub" style="position:relative;background:{GRN};color:#fff;font-size:28px;padding:8px 22px;opacity:0">FREE SETUP SENT TO YOUR DMS</div></div>
+  <div class="ctr" style="top:200px"><div class="cloudbox" id="cta7" style="font-size:104px;line-height:1;padding:24px 48px 10px;opacity:0">comment <span style="color:{OR}">{CTA_WORD}</span></div></div>
+  <div class="ctr" style="top:372px"><div class="chip" id="ctaSub" style="position:relative;background:{GRN};color:#fff;font-size:28px;padding:8px 22px;opacity:0">FOR THE FREE GUIDE</div></div>
   <div class="cd" id="ctaCard" style="left:60px;top:520px;width:960px;height:250px;opacity:0">
    <div class="lbl" style="left:28px;top:24px">COMMENT THE WORD</div>
-   <div style="position:absolute;left:28px;top:74px;font:800 64px/1.1 'JetBrains Mono';color:{NAVY}">OVERFLOW<span id="ctaCur" style="color:{OR}">_</span></div>
-   <div class="chip" style="left:28px;top:168px;background:{NAVY};color:#fff;font-size:26px;padding:8px 18px">→ SETUP IN YOUR DMS</div>
+   <div style="position:absolute;left:28px;top:74px;font:800 64px/1.1 'JetBrains Mono';color:{NAVY}">{CTA_WORD}<span id="ctaCur" style="color:{OR}">_</span></div>
+   <div class="chip" style="left:28px;top:168px;background:{NAVY};color:#fff;font-size:26px;padding:8px 18px">→ GUIDE IN YOUR DMS</div>
+  </div>
+  <div class="ctr" style="top:200px"><div class="cloudbox" id="ctaB" style="font-size:96px;line-height:1;padding:24px 48px 10px;opacity:0">or <span style="color:{OR}">copy the link</span></div></div>
+  <div class="ctr" style="top:372px"><div class="chip" id="ctaSubB" style="position:relative;background:{NAVY};color:#fff;font-size:28px;padding:8px 22px;opacity:0">🔗 COPY LINK</div></div>
+  <div class="cd" id="ctaCardB" style="left:60px;top:520px;width:960px;height:250px;opacity:0">
+   <div class="lbl" style="left:28px;top:24px">GIVE IT TO YOUR AGENT</div>
+   <div style="position:absolute;left:28px;top:80px;height:64px;font:700 40px/64px 'JetBrains Mono';color:{NAVY};white-space:nowrap;overflow:hidden;width:0" id="ctaLink">instagram.com/reel/… get the guide</div>
+   <div class="chip" id="ctaGet" style="left:28px;top:168px;background:{OR};color:#fff;font-size:26px;padding:8px 18px;opacity:0">→ GET THE GUIDE</div>
   </div>
  </div>
 """
@@ -626,8 +635,10 @@ playMeme('#mm7', 'm7_', 25, 39.65, 1.65, -2.5);
 pop('#free7', 40.14, 1.35);
 camF(39.65, wx(7, 540), 900, 1.10, 1.65, 'power1.out');
 
-// ═══ BEAT 11: FULL-SCREEN FACE + VIGNETTE CTA SIGN-OFF (41.35 - 43.60s) ═══
-// CTA (41.35 - end): still in the world at zone 7, his box centred, Claude waving from the box's left edge
+// ═══ THE TWO CTAs (every reel, Samin Dec 4), both in his box window, still in the last zone ═══
+// CTA1 = "@comment" (Comment WORD for the guide), CTA2 = "@copy the link" (Or copy the link and give this to your agent.
+// Get the guide). Pin both to words.json. Claude waves then points from the box's left edge.
+const CTA1 = 41.35, CTA2 = 42.55;
 modeBox(41.35, '#foCta');
 tl.set(['#z7 h1', '#dm7', '#mm7'], {opacity:0}, 41.35);
 mood(41.35, '#mGold', 0, 0);
@@ -637,10 +648,17 @@ pose(41.35, 'wave');
 pop('#cta7', 41.44, 1.4);
 tl.fromTo('#ctaSub', {opacity:0, y:16}, {opacity:1, y:0, duration:0.14, ease:S(3)}, 41.95);
 tl.fromTo('#ctaCard', {opacity:0, y:28}, {opacity:1, y:0, duration:0.14, ease:S(3)}, 41.92);
-[42.1, 42.5, 42.9, 43.3].forEach((t, i) => tl.set('#ctaCur', {opacity: i % 2 ? 1 : 0}, t));
-pose(41.9, 'idle'); pose(42.1, 'wave'); pose(42.4, 'idle'); pose(42.6, 'wave');
-hop(42.30, wx(7, PERCH_L), EDGE, EDGE - 110);
-pose(42.54, 'point');
+[42.1, 42.5].forEach((t, i) => tl.set('#ctaCur', {opacity: i % 2 ? 1 : 0}, t));
+pose(41.9, 'idle'); pose(42.1, 'wave');
+// CTA 2: the comment card gives way to the copy-link card; the link types into the agent's box, then "get the guide"
+tl.set(['#cta7', '#ctaSub', '#ctaCard'], {opacity:0}, CTA2);
+pop('#ctaB', CTA2 + 0.04, 1.4);
+tl.fromTo('#ctaSubB', {opacity:0, y:16}, {opacity:1, y:0, duration:0.14, ease:S(3)}, CTA2 + 0.2);
+tl.fromTo('#ctaCardB', {opacity:0, y:28}, {opacity:1, y:0, duration:0.14, ease:S(3)}, CTA2 + 0.3);
+tl.to('#ctaLink', {width:860, duration:0.5, ease:'steps(30)'}, CTA2 + 0.45);
+tl.fromTo('#ctaGet', {opacity:0, scale:0.6}, {opacity:1, scale:1, duration:0.12, ease:S(3)}, CTA2 + 1.0);
+hop(CTA2, wx(7, PERCH_L), EDGE, EDGE - 110);
+pose(CTA2 + 0.2, 'point');
 
 // ═══ his two short appearances mid-reel (the box only; the scene keeps playing above it) ═══
 modeBox(8.942); tl.set('#pbox', {opacity:0}, 10.40);
@@ -680,7 +698,8 @@ swalk(32.1, 33.0); smove(32.1, 0.9, wx(5, 560)); spose(33.02, 'up'); spose(33.4,
 spose(35.712, 'walk'); smove(35.712, 0.24, wx(6, 130)); spose(35.96, 'idle'); spose(37.75, 'idle'); shop(38.30, wx(6, 130), F);
 // zone 7: the setup is free; CTA: waves next to Claude, left of his box
 spose(39.221, 'walk'); smove(39.221, 0.24, wx(7, 520)); spose(39.5, 'up'); spose(40.14, 'point');
-sat(41.35, wx(7, PERCH_R), EDGE, 'wave'); spose(41.9, 'idle'); spose(42.1, 'wave'); shop(42.38, wx(7, PERCH_R), EDGE); spose(42.7, 'wave');
+sat(41.35, wx(7, PERCH_R), EDGE, 'wave'); spose(41.9, 'idle'); spose(42.1, 'wave');
+shop(CTA2 - 0.17, wx(7, PERCH_R), EDGE); spose(CTA2 + 0.15, 'type'); spose(CTA2 + 1.0, 'up');   // CTA 2: he types the link to his agent
 """
 JS = gba.SAM_JS + JS + SAM
 JS = JS.replace("__T__", json.dumps({"h1": L_H1, "h2": L_H2, "h3": L_H3}, ensure_ascii=False))

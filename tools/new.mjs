@@ -25,7 +25,12 @@ const probeDur = (f) => +sh('ffprobe', ['-v', 'error', '-show_entries', 'format=
 const log = (m) => console.log(`[new ${slug}] ${m}`);
 
 for (const d of ['assets', 'img/memes', 'img/logos', 'v2/sky_dynamic']) fs.mkdirSync(path.join(W, d), { recursive: true });
-fs.copyFileSync(scriptIn, path.join(W, 'script.txt'));
+// every reel ends on the two CTAs (Samin, Dec 4): "Comment WORD for the guide." + "Or copy the link and give this to your
+// agent. Get the guide." The reel engine's ctas.mjs writes them in (keeps the script's comment word, else the slug in CAPS).
+const { ensureCtas } = await import(path.join(ENGINE, 'tools/ctas.mjs'));
+const cta = ensureCtas(fs.readFileSync(scriptIn, 'utf8'), slug);
+if (cta.changed) log(`script: ending set to the two CTAs (comment word ${cta.word})`);
+fs.writeFileSync(path.join(W, 'script.txt'), cta.script);
 const script = fs.readFileSync(path.join(W, 'script.txt'), 'utf8').replace(/\s*\n\s*/g, ' ').trim();
 
 // the template spec and mix plan (never overwrite a spec already being edited)
