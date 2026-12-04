@@ -1,0 +1,17 @@
+diff --git a/templates/ivory/build_kit/looks/sky/plus.py b/templates/ivory/build_kit/looks/sky/plus.py
+index 21862d6..296ee1d 100644
+--- a/templates/ivory/build_kit/looks/sky/plus.py
++++ b/templates/ivory/build_kit/looks/sky/plus.py
+@@ -228,6 +228,12 @@ def page(spec):
+ 
+ 
+ def prep(spec):
++    # the handheld-RPG finish (gba.py) is on for every sky+ short [Samin, 2026-12-04]; spec.GBA = False keeps the flat look.
++    # Its CSS goes first so a short's own CSS can still override it.
++    if getattr(spec, "GBA", True):
++        import gba
++        gba.apply(sky, sys.modules[__name__])
++        spec.CSS = gba.CSS + getattr(spec, "CSS", "")
+     spec.CSS = getattr(spec, "CSS", "") + CSS
+     spec.STAGE = getattr(spec, "STAGE", "") + stage_extra(spec)
+     spec.JS = JS + spec.JS
