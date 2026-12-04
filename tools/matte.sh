@@ -6,7 +6,7 @@ set -euo pipefail
 FACE="$1"; MASK="${FACE%.*}.mask.mp4"
 ENGINE="$HOME/SaminOS/Projects/reel-engine"; BIN="$ENGINE/.build/matte"
 [ -x "$BIN" ] || { mkdir -p "$(dirname "$BIN")"; swiftc -O "$ENGINE/tools/matte.swift" -o "$BIN"; }
-read W H < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=' ' "$FACE")
+IFS=x read W H < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$FACE")
 N=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$FACE")
 "$BIN" "$FACE" "$W" "$H" 2>/dev/null | ffmpeg -v error -y -f rawvideo -pix_fmt gray -s "${W}x${H}" -r 30 -i - \
   -vf "tmix=frames=2,lut=y='clip((val-70)*255/110,0,255)',gblur=sigma=1.1,format=yuv420p" -frames:v "$N" \
