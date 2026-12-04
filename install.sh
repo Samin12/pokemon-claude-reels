@@ -12,4 +12,9 @@ if ! grep -q "import gba" "$SKY/plus.py"; then (cd "$CE" && git apply "$S/engine
 # 3. the skill, for Claude Code and the hub
 for d in "$HOME/.claude/skills" "$HOME/.claude-hub/skills"; do [ -d "$d" ] && ln -sfn "$S" "$d/pokemon-claude-reels"; done
 chmod +x "$S/tools/matte.sh"
+# 4. the music bed (copyrighted, so not in git): the Hoenn theme he picked
+BED="$S/assets/music/hoenn-bed.mp3"
+if [ ! -s "$BED" ]; then
+  D="$(mktemp -d)"; yt-dlp --no-update -x --audio-format mp3 --audio-quality 0 -o "$D/bed.%(ext)s" "https://www.youtube.com/watch?v=WViR2zZ-pfA" && mv "$D/bed.mp3" "$BED" && echo "music bed downloaded"
+fi
 echo "pokemon-claude-reels wired: $SKY/gba.py -> $S/engine/gba.py"

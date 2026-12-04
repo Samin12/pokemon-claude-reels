@@ -1,3 +1,5 @@
 .DS_Store
 __pycache__/
 *.mp4
+# copyrighted music bed: kept on the machine, fetched by install.sh, never committed
+assets/music/*.mp3

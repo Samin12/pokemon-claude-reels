@@ -1,0 +1,55 @@
+{
+ "music": {
+  "startFrom": 2.56,
+  "lufs": -28.8,
+  "cuts": [
+   [
+    37.82,
+    38.3
+   ]
+  ]
+ },
+ "events": [
+  {
+   "at": 0,
+   "sfx": "lib_whip",
+   "vol": 0.28
+  },
+  {
+   "at": 0.64,
+   "sfx": "lib_bass_drop",
+   "vol": 0.72
+  },
+  {
+   "at": 2.14,
+   "sfx": "lib_punch_hit",
+   "vol": 0.36
+  },
+  {
+   "at": 2.93,
+   "sfx": "lib_whoosh_fast",
+   "vol": 0.26
+  },
+  {
+   "at": 5.74,
+   "sfx": "lib_punch_hit",
+   "vol": 0.4
+  },
+  {
+   "at": 8.94,
+   "sfx": "lib_whoosh_fast",
+   "vol": 0.26
+  },
+  {
+   "at": 13.04,
+   "sfx": "lib_punch_hit",
+   "vol": 0.36
+  },
+  {
+   "at": 15.8,
+   "sfx": "lib_whoosh_fast",
+   "vol": 0.24
+  }
+ ],
+ "_note": "Retime every event to this reel (pin to spoken words); add memes from the reel engine library. Bed: the Hoenn theme, straight through."
+}
